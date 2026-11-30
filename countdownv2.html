@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedding Countdown – Neon Departure Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Oswald:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#ff4fa3; --cyan:#29e6ff; --lime:#c6ff5a; --gold:#ffc857; --violet:#a06bff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; font-family: 'Oswald', sans-serif; color: #fff; }
+
+  .stage {
+    position: relative;
+    height: 100vh; height: 100dvh;
+    aspect-ratio: 9 / 16; max-width: 100vw;
+    margin: 0 auto; overflow: hidden; background: #07040f;
+  }
+
+  /* ---------- พื้นหลัง: รูปเบลอ + แสงหลากสี ---------- */
+  .bgslide {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    opacity: 0; transition: opacity 1.8s ease;
+    filter: blur(16px) saturate(1.7) brightness(.5); transform: scale(1.2);
+  }
+  .bgslide.active { opacity: 1; }
+  .blob { position: absolute; width: 90%; height: 40%; border-radius: 50%; filter: blur(70px); mix-blend-mode: screen; opacity: .5; pointer-events: none; }
+  .b1 { background: radial-gradient(circle, var(--pink), transparent 65%); top: -10%; left: -25%; animation: f1 11s ease-in-out infinite alternate; }
+  .b2 { background: radial-gradient(circle, var(--cyan), transparent 65%); top: 35%; right: -35%; animation: f2 13s ease-in-out infinite alternate; }
+  .b3 { background: radial-gradient(circle, var(--violet), transparent 65%); bottom: -8%; left: -20%; animation: f1 12s ease-in-out infinite alternate-reverse; }
+  @keyframes f1 { to { transform: translate(20%, 14%) scale(1.2); } }
+  @keyframes f2 { to { transform: translate(-22%, 10%) scale(.85); } }
+
+  .content {
+    position: absolute; inset: 4.5% 6% 4%;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  /* ---------- หัวป้ายนีออน ---------- */
+  .head { text-align: center; animation: fadeDown 1.4s ease both; }
+  .kicker {
+    font-weight: 300; letter-spacing: .4em; padding-left: .4em;
+    font-size: clamp(10px, 1.7vh, 15px); color: var(--cyan);
+    text-shadow: 0 0 .8vh var(--cyan), 0 0 2vh var(--cyan);
+    animation: flicker 5s infinite;
+  }
+  .neon {
+    font-family: 'Great Vibes', cursive; line-height: 1.1; margin-top: .6vh;
+    font-size: clamp(54px, 11.5vh, 112px); color: #fff;
+    text-shadow: 0 0 .6vh #fff, 0 0 1.6vh var(--pink), 0 0 3.6vh var(--pink), 0 0 7vh var(--violet);
+    animation: flicker 7s infinite .8s;
+  }
+  @keyframes flicker {
+    0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+    20%, 63% { opacity: .55; }
+  }
+
+  /* ---------- หน้าต่างรูป (จอมอนิเตอร์) ---------- */
+  .window {
+    position: relative; height: 22vh; overflow: hidden;
+    border: .35vh solid transparent; border-radius: 2vh;
+    background: linear-gradient(#07040f, #07040f) padding-box,
+                linear-gradient(135deg, var(--pink), var(--gold), var(--cyan), var(--violet)) border-box;
+    box-shadow: 0 0 3vh rgba(255,79,163,.45), 0 0 6vh rgba(41,230,255,.25);
+    animation: fadeUp 1.4s ease both .2s;
+  }
+  .slide {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    opacity: 0; transform: scale(1.05); transition: opacity 1.6s ease;
+    filter: saturate(1.35) contrast(1.05);
+  }
+  .slide.active { opacity: 1; animation: kb 9s ease-out forwards; }
+  @keyframes kb { from { transform: scale(1.05); } to { transform: scale(1.18); } }
+  .window::after { /* เส้นสแกนไลน์ */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  }
+  .live {
+    position: absolute; top: 1.2vh; left: 1.6vh; z-index: 2;
+    font-weight: 400; letter-spacing: .25em; font-size: clamp(9px, 1.4vh, 12px);
+    background: rgba(0,0,0,.55); padding: .5vh 1.2vh; border-radius: 99px;
+  }
+  .live::before { content: ''; display: inline-block; width: .9vh; height: .9vh; border-radius: 50%; background: #ff3b5c; margin-right: .8vh; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+
+  /* ---------- ป้ายประกาศ (Departure Board) ---------- */
+  .board {
+    border: .3vh solid transparent; border-radius: 2vh; overflow: hidden;
+    background: linear-gradient(rgba(12,7,26,.8), rgba(12,7,26,.8)) padding-box,
+                linear-gradient(135deg, var(--cyan), var(--violet), var(--pink)) border-box;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 1vh 5vh rgba(0,0,0,.5);
+    animation: fadeUp 1.6s ease both .4s;
+  }
+  .bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1vh 2vh; color: #0a0618; font-weight: 500; letter-spacing: .22em;
+    font-size: clamp(10px, 1.7vh, 15px);
+    background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan));
+  }
+
+  .flaps { display: flex; gap: 1.6vh; padding: 2vh 2vh 1.2vh; }
+  .grp { flex: 2; display: flex; flex-direction: column; min-width: 0; }
+  .grp:nth-child(1) { --c: var(--pink); }
+  .grp:nth-child(2) { --c: var(--cyan); }
+  .grp:nth-child(3) { --c: var(--lime); }
+  .grp:nth-child(4) { --c: var(--gold); }
+  .cells { display: flex; gap: .5vh; }
+  .cell {
+    position: relative; flex: 1; min-width: 0; height: 7.8vh; perspective: 300px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: .8vh; background: linear-gradient(#1d1733 0 50%, #130e24 50% 100%);
+    font-weight: 500; font-size: clamp(26px, 5.6vh, 54px); color: var(--c);
+    text-shadow: 0 0 1.2vh var(--c);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 .4vh 0 rgba(0,0,0,.4);
+  }
+  .cell::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #05030c; box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+  .cell span { display: inline-block; }
+  .cell.flip span { animation: flap .45s ease; }
+  @keyframes flap { from { transform: rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .grp > span {
+    text-align: center; margin-top: .9vh; font-weight: 300; letter-spacing: .25em; padding-left: .25em;
+    font-size: clamp(8px, 1.4vh, 12px); color: var(--c);
+  }
+
+  .today {
+    display: none; text-align: center; padding: 2.4vh 1vh 2vh;
+    font-family: 'Great Vibes', cursive; font-size: clamp(40px, 7vh, 66px);
+    text-shadow: 0 0 1vh #fff, 0 0 2.6vh var(--pink), 0 0 5vh var(--violet);
+  }
+
+  .rows { padding: 0 2vh 1.2vh; }
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .95vh 0; border-top: 1px dashed rgba(255,255,255,.2);
+    font-size: clamp(11px, 1.9vh, 17px);
+  }
+  .row b { font-weight: 300; letter-spacing: .25em; color: rgba(255,255,255,.6); white-space: nowrap; }
+  .row em { font-style: normal; font-weight: 500; letter-spacing: .15em; color: var(--s, var(--gold)); display: flex; align-items: center; text-align: right; margin-left: 2vh; }
+  .row em i { width: 1vh; height: 1vh; border-radius: 50%; background: var(--s, var(--lime)); box-shadow: 0 0 1.2vh var(--s, var(--lime)); margin-right: 1vh; animation: blink 1.2s steps(2) infinite; }
+
+  .theme { border-top: 1px dashed rgba(255,255,255,.2); padding: 1.1vh 0 .3vh; text-align: center; }
+  .theme b { display: block; font-weight: 300; letter-spacing: .3em; padding-left: .3em; font-size: clamp(9px, 1.5vh, 13px); color: rgba(255,255,255,.6); }
+  .theme p { margin-top: .7vh; font-weight: 400; letter-spacing: .03em; line-height: 1.45; font-size: clamp(10px, 1.65vh, 15px); color: var(--gold); }
+  .neon.two { font-size: clamp(40px, 7.4vh, 76px); line-height: 1; }
+
+  /* ---------- แถบตัววิ่ง ---------- */
+  .ticker {
+    height: 4.6vh; border-radius: 99px; overflow: hidden; display: flex; align-items: center;
+    background: linear-gradient(90deg, var(--pink), var(--gold), var(--cyan), var(--violet));
+    box-shadow: 0 0 2.4vh rgba(255,79,163,.4);
+  }
+  .track {
+    display: flex; width: max-content; white-space: nowrap;
+    font-weight: 500; letter-spacing: .3em; font-size: clamp(10px, 1.7vh, 15px); color: #0a0618;
+    animation: marquee 22s linear infinite;
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px); }  to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div id="bg"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="content">
+    <div class="head">
+      <div class="kicker">★ WE'RE GETTING MARRIED ★</div>
+      <div class="neon" id="names"></div>
+    </div>
+
+    <div class="window">
+      <div id="slides"></div>
+      <div class="live">SAVE THE DATE</div>
+    </div>
+
+    <div class="board">
+      <div class="bar"><span>✈ DEPARTURES</span><span>GATE · FOREVER</span></div>
+
+      <div class="flaps" id="timer">
+        <div class="grp"><div class="cells" id="cd"></div><span>DAYS</span></div>
+        <div class="grp"><div class="cells" id="ch"></div><span>HOURS</span></div>
+        <div class="grp"><div class="cells" id="cm"></div><span>MINS</span></div>
+        <div class="grp"><div class="cells" id="cs"></div><span>SECS</span></div>
+      </div>
+      <div class="today" id="today">Today is the day</div>
+
+      <div class="rows">
+        <div class="row"><b>DATE</b><em id="rowDate"></em></div>
+        <div class="row"><b>VENUE</b><em id="rowVenue"></em></div>
+        <div class="row"><b>STATUS</b><em id="statusEm"><i></i><span id="status">ON TIME</span></em></div>
+        <div class="theme"><b>THEME</b><p id="rowTheme"></p></div>
+      </div>
+    </div>
+
+    <div class="ticker"><div class="track" id="track"></div></div>
+  </div>
+</div>
+
+<script>
+  /* ================== แก้ตรงนี้ ================== */
+  const CONFIG = {
+    names: "Sumitar & Krissada",                 // ชื่อคู่บ่าวสาว (แบ่งสองบรรทัดอัตโนมัติ)
+    weddingDate: "2026-12-04T07:09:00+07:00",   // วัน-เวลาเริ่มงาน (เวลาไทย +07:00) ใช้นับถอยหลัง ไม่โชว์บนป้าย
+    dateLabel: "FRI 04 DEC 2026",
+    images: ["images/1.jpg","images/2.jpg","images/3.jpg","images/4.jpg","images/5.jpg","images/6.jpg"],
+    venue: "APINOP RESORT & SPA",
+    theme: "PLEASE WEAR THE COLOR YOU LOVE, BECAUSE WE LOVE EVERY COLOR JUST THE WAY YOU ARE 🌈",
+    slideSeconds: 5
+  };
+  /* =============================================== */
+
+  /* โหมดดูตัวอย่าง: ต่อท้ายลิงก์ ?days=25 = จำลองว่าเหลืออีก 25 วัน (ใช้ทดสอบเท่านั้น) */
+  (function () {
+    const dq = new URLSearchParams(location.search).get('days');
+    if (dq === null || isNaN(+dq)) return;
+    const off = 7 * 3600000, day = 86400000;
+    const todayStart = Math.floor((Date.now() + off) / day) * day - off;
+    CONFIG.weddingDate = new Date(todayStart + (+dq) * day + 9 * 3600000).toISOString();
+  })();
+
+  /* STILL MODE: เติม ?still ต่อท้ายลิงก์ = ซ่อนวินาที + ล็อกรูป (เลือกรูปด้วย &photo=3) */
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (!q.has('still')) return;
+    const st = document.createElement('style');
+    st.textContent = '.grp:nth-child(4){display:none}';
+    document.head.appendChild(st);
+    const n = parseInt(q.get('photo'), 10);
+    // ไม่ระบุ &photo = สลับรูปอัตโนมัติตามวัน (วันนี้รูปหนึ่ง พรุ่งนี้อีกรูป)
+    const k = (n >= 1 && n <= CONFIG.images.length) ? n - 1
+            : Math.floor((Date.now() + 7 * 3600000) / 86400000) % CONFIG.images.length;
+    const pick = CONFIG.images[k];
+    CONFIG.images = [pick].concat(CONFIG.images.filter((_, i) => i !== k));
+    CONFIG.slideSeconds = 3600;
+  })();
+
+  const $ = id => document.getElementById(id);
+  (function () {
+    const el = $('names'), p = CONFIG.names.split('&').map(s => s.trim());
+    el.textContent = '';
+    if (p.length === 2) { el.append(p[0], document.createElement('br'), '& ' + p[1]); el.classList.add('two'); }
+    else el.textContent = CONFIG.names;
+  })();
+  $('rowDate').textContent = CONFIG.dateLabel;
+  $('rowVenue').textContent = CONFIG.venue;
+  $('rowTheme').textContent = CONFIG.theme;
+
+  // ตัววิ่ง
+  const unit = `★ SAVE THE DATE ★ ${CONFIG.names.toUpperCase()} ★ ${CONFIG.dateLabel} ★ `.repeat(4);
+  $('track').innerHTML = `<span>${unit}</span><span>${unit}</span>`;
+
+  // สไลด์ (รูปหน้าต่าง + พื้นหลังเบลอ)
+  function makeSlides(box, cls) {
+    return CONFIG.images.map(src => {
+      const d = document.createElement('div');
+      d.className = cls;
+      d.style.backgroundImage = `url('${src}')`;
+      box.appendChild(d);
+      return d;
+    });
+  }
+  const sA = makeSlides($('slides'), 'slide');
+  const sB = makeSlides($('bg'), 'bgslide');
+  let idx = 0;
+  function show(i) {
+    [...sA, ...sB].forEach(s => s.classList.remove('active'));
+    void sA[i].offsetWidth;
+    sA[i].classList.add('active'); sB[i].classList.add('active');
+  }
+  show(0);
+  setInterval(() => { idx = (idx + 1) % sA.length; show(idx); }, CONFIG.slideSeconds * 1000);
+
+  // ป้ายตัวเลขแบบ split-flap
+  function setCells(id, val) {
+    const box = $(id), str = String(val).padStart(2, '0');
+    if (box.children.length !== str.length) {
+      box.innerHTML = '';
+      for (let k = 0; k < str.length; k++) {
+        const c = document.createElement('div');
+        c.className = 'cell';
+        c.innerHTML = '<span></span>';
+        box.appendChild(c);
+      }
+      box.parentElement.style.flex = str.length;
+    }
+    [...str].forEach((ch, i) => {
+      const c = box.children[i], sp = c.firstChild;
+      if (sp.textContent !== ch) {
+        sp.textContent = ch;
+        c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
+      }
+    });
+  }
+
+  const target = new Date(CONFIG.weddingDate).getTime();
+  function sleepsLeft() {
+    const off = 7 * 3600000, day = 86400000;
+    return Math.floor((target + off) / day) - Math.floor((Date.now() + off) / day);
+  }
+  function updateInfo() {
+    const sl = sleepsLeft();
+    let st = 'ON TIME', col = 'var(--lime)';
+    if (sl <= 0)       { st = 'NOW BOARDING';  col = 'var(--cyan)'; }
+    else if (sl <= 7)  { st = 'FINAL CALL';    col = 'var(--pink)'; }
+    else if (sl <= 30) { st = 'BOARDING SOON'; col = 'var(--gold)'; }
+    $('status').textContent = st;
+    $('statusEm').style.setProperty('--s', col);
+  }
+  function tick() {
+    updateInfo();
+    let diff = target - Date.now();
+    if (diff <= 0) {
+      $('timer').style.display = 'none';
+      $('today').style.display = 'block';
+      $('status').textContent = 'NOW BOARDING';
+      return;
+    }
+    const d = Math.floor(diff / 86400000); diff %= 86400000;
+    const h = Math.floor(diff / 3600000);  diff %= 3600000;
+    const m = Math.floor(diff / 60000);    diff %= 60000;
+    const s = Math.floor(diff / 1000);
+    setCells('cd', d); setCells('ch', h); setCells('cm', m); setCells('cs', s);
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

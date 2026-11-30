@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedding Countdown – Vintage Marquee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Limelight&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fbf3df; --ink: #2a1a10;
+    --terra: #d9553a; --mustard: #e8a93a; --teal: #2a8f8a; --rose: #c9577a; --gold: #f1c75b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #140a10; overflow: hidden; font-family: 'Special Elite', monospace; color: var(--cream); }
+
+  .stage {
+    position: relative;
+    height: 100vh; height: 100dvh;
+    aspect-ratio: 9 / 16; max-width: 100vw;
+    margin: 0 auto; overflow: hidden;
+    /* ลายพัดอาร์ตเดโค */
+    background:
+      repeating-radial-gradient(circle at 50% 108%, transparent 0 5vh, rgba(241,199,91,.17) 5vh 5.35vh),
+      linear-gradient(#6b1a2e 0%, #3c1235 55%, #1b2a45 100%);
+  }
+
+  .content {
+    position: absolute; inset: 5vh 6% 4.5vh;
+    display: flex; flex-direction: column; justify-content: space-between;
+    z-index: 5;
+  }
+
+  /* ---------- ป้ายไฟโรงหนัง ---------- */
+  .sign {
+    position: relative; height: 21vh;
+    background: radial-gradient(circle at 50% 40%, #2a1d22, #120b0e);
+    border: .55vh solid var(--gold); border-radius: 1.6vh;
+    box-shadow: 0 0 0 .4vh #8a5a1c, 0 1vh 3vh rgba(0,0,0,.55), inset 0 0 4vh rgba(0,0,0,.7);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 1.6vh 2vh; text-align: center;
+    animation: drop 1.4s ease both;
+  }
+  .sign small { font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .42em; padding-left: .42em; color: var(--cream); }
+  .names {
+    margin-top: 1vh;
+    font-family: 'Limelight', serif; line-height: 1.05; font-size: clamp(34px, 7.2vh, 68px);
+    background: linear-gradient(#fff6cf, var(--gold) 50%, var(--terra));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 1.4vh rgba(255,170,60,.55));
+  }
+  .sign .sub { margin-top: .8vh; font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .3em; padding-left: .3em; color: var(--mustard); }
+
+  .names.two { font-size: clamp(26px, 5vh, 48px); margin-top: .6vh; line-height: 1.02; }
+  .bulbs { position: absolute; inset: .9vh; pointer-events: none; }
+  .bulb {
+    position: absolute; width: 1.2vh; height: 1.2vh; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 35%, #fff, #ffe08a 40%, #d9893a);
+    animation: chase 1.2s linear infinite;
+  }
+  @keyframes chase {
+    0%, 33%   { opacity: 1; filter: brightness(1.25); box-shadow: 0 0 1vh .25vh rgba(255,200,80,.95); }
+    34%, 100% { opacity: .3; filter: brightness(.6); box-shadow: none; }
+  }
+
+  /* ---------- กรอบโปสเตอร์ ---------- */
+  .poster {
+    position: relative; height: 22vh; width: 84%; margin: 0 auto;
+    background: linear-gradient(135deg, #f6d77c, #b9822a 50%, #f6d77c);
+    padding: 1vh; border-radius: .6vh;
+    box-shadow: 0 1.2vh 3vh rgba(0,0,0,.55);
+    transform: rotate(-1.2deg);
+    animation: settle 1.6s cubic-bezier(.2,.8,.2,1) both .2s;
+  }
+  .poster .inner { position: relative; width: 100%; height: 100%; border: .5vh solid var(--cream); overflow: hidden; background: #2b1d12; }
+  .slide {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    opacity: 0; transform: scale(1.04); transition: opacity 1.6s ease;
+    filter: sepia(.32) saturate(1.45) contrast(1.06) brightness(1.02) hue-rotate(-6deg);
+  }
+  .slide.active { opacity: 1; animation: slow 9s ease-out forwards; }
+  @keyframes slow { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+  .poster .inner::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(circle at 0 0, rgba(255,120,60,.4), transparent 45%),
+                radial-gradient(circle at 100% 100%, rgba(255,200,80,.32), transparent 40%);
+    box-shadow: inset 0 0 5vh rgba(40,20,5,.55);
+  }
+  .ribbon {
+    position: absolute; left: 50%; bottom: -1.7vh; transform: translateX(-50%);
+    background: var(--terra); color: var(--cream); white-space: nowrap;
+    font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .3em; padding: .9vh 2.4vh .9vh calc(2.4vh + .3em);
+    box-shadow: 0 .4vh 0 rgba(0,0,0,.35); z-index: 2;
+  }
+
+  /* ---------- กระดานตัวอักษร (Letterboard) ---------- */
+  .letterboard {
+    height: 13vh; padding: 1.2vh 1.4vh; display: flex; flex-direction: column; justify-content: center; gap: 1.1vh;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px),
+      #1b1713;
+    border: .7vh solid #8a5a2b; border-radius: .8vh;
+    box-shadow: 0 0 0 .3vh #4a2f14, 0 1vh 2.4vh rgba(0,0,0,.5), inset 0 0 3vh rgba(0,0,0,.6);
+    animation: rise 1.6s ease both .4s;
+  }
+  .line { display: flex; justify-content: center; gap: .35vh; }
+  .tile {
+    flex: 0 1 3.4vh; min-width: 0; height: 4.4vh;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--cream); color: var(--ink);
+    font-size: min(3vh, 5vw); font-weight: bold; border-radius: .3vh;
+    box-shadow: 0 .3vh 0 rgba(0,0,0,.55);
+    transform: translateY(var(--y)) rotate(var(--r));
+  }
+  .tile.sp { background: transparent; box-shadow: none; }
+  .line.two .tile:nth-child(4n+1) { background: var(--terra); color: var(--cream); }
+  .line.two .tile:nth-child(4n+2) { background: var(--mustard); }
+  .line.two .tile:nth-child(4n+3) { background: var(--teal); color: var(--cream); }
+  .line.two .tile:nth-child(4n)   { background: var(--rose); color: var(--cream); }
+  .line.two .tile.sp { background: transparent; }
+
+  /* ---------- ตั๋วเข้าชม ---------- */
+  .tickets { display: flex; gap: 1vh; animation: rise 1.6s ease both .6s; }
+  .ticket {
+    position: relative; flex: 1; min-width: 0; height: 14vh;
+    display: flex; flex-direction: column; color: var(--cream); text-align: center;
+    border-radius: .8vh;
+    -webkit-mask: radial-gradient(circle at 0 50%, #0000 .9vh, #000 .95vh) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 50%, #0000 .9vh, #000 .95vh) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle at 0 50%, #0000 .9vh, #000 .95vh) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 50%, #0000 .9vh, #000 .95vh) right / 51% 100% no-repeat;
+  }
+  .ticket:nth-child(1) { background: var(--terra); }
+  .ticket:nth-child(2) { background: var(--mustard); color: var(--ink); }
+  .ticket:nth-child(3) { background: var(--teal); }
+  .ticket:nth-child(4) { background: var(--rose); }
+  .ticket::before { content: ''; position: absolute; inset: .6vh; border: 1px solid currentColor; opacity: .35; border-radius: .5vh; pointer-events: none; }
+  .ticket .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: .6vh; }
+  .ticket .main small { font-size: clamp(6px, 1.05vh, 10px); letter-spacing: .18em; opacity: .8; }
+  .ticket .num {
+    font-family: 'Abril Fatface', serif; font-size: clamp(30px, 6vh, 58px); line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .num.flip { animation: flip .5s ease; }
+  @keyframes flip { from { transform: rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ticket .stub {
+    height: 3.8vh; display: flex; align-items: center; justify-content: center;
+    border-top: 2px dashed rgba(0,0,0,.35);
+    font-size: clamp(8px, 1.35vh, 12px); letter-spacing: .2em; padding-left: .2em;
+  }
+
+  .today { display: none; text-align: center; font-family: 'Limelight', serif; font-size: clamp(30px, 5.6vh, 54px); color: var(--gold); text-shadow: 2px 2px 0 var(--terra); padding: 3vh 0; }
+
+  .strip {
+    padding: 1.2vh 2vh; text-align: center; background: var(--cream); color: var(--ink);
+    border: 2px dashed var(--ink); border-radius: 1.2vh; transform: rotate(-.8deg);
+    box-shadow: 0 .5vh 0 rgba(0,0,0,.3); animation: rise 1.6s ease both .8s;
+  }
+  .strip .s1 { font-family: 'Abril Fatface', serif; font-size: clamp(14px, 2.6vh, 24px); letter-spacing: .06em; }
+  .strip .s2 { margin-top: .7vh; font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .08em; line-height: 1.4; }
+
+  /* เกรนฟิล์ม + ขอบมืด */
+  .grain {
+    position: absolute; inset: -20%; z-index: 6; pointer-events: none; opacity: .26; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain .6s steps(5) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); }
+    60% { transform: translate(-2%,-1%); } 80% { transform: translate(3%,3%); } 100% { transform: translate(0,0); }
+  }
+  .vignette { position: absolute; inset: 0; z-index: 6; pointer-events: none; box-shadow: inset 0 0 11vh rgba(20,5,10,.7); }
+
+  @keyframes drop   { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+  @keyframes rise   { from { opacity: 0; transform: translateY(24px); }  to { opacity: 1; transform: none; } }
+  @keyframes settle { from { opacity: 0; transform: rotate(-8deg) translateY(30px) scale(.92); } to { opacity: 1; transform: rotate(-1.2deg); } }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="content">
+
+    <div class="sign" id="sign">
+      <div class="bulbs" id="bulbs"></div>
+      <small>THE WEDDING OF</small>
+      <div class="names" id="names"></div>
+      <div class="sub" id="sub">A LOVE STORY</div>
+    </div>
+
+    <div class="poster">
+      <div class="inner" id="slides"></div>
+      <div class="ribbon">★ GRAND PREMIERE ★</div>
+    </div>
+
+    <div class="letterboard">
+      <div class="line" id="line1"></div>
+      <div class="line two" id="line2"></div>
+    </div>
+
+    <div>
+      <div class="tickets" id="timer">
+        <div class="ticket"><div class="main"><small>ADMIT ONE</small><div class="num" id="d">00</div></div><div class="stub">DAYS</div></div>
+        <div class="ticket"><div class="main"><small>ADMIT ONE</small><div class="num" id="h">00</div></div><div class="stub">HOURS</div></div>
+        <div class="ticket"><div class="main"><small>ADMIT ONE</small><div class="num" id="m">00</div></div><div class="stub">MINS</div></div>
+        <div class="ticket"><div class="main"><small>ADMIT ONE</small><div class="num" id="s">00</div></div><div class="stub">SECS</div></div>
+      </div>
+      <div class="today" id="today">Today is the day</div>
+    </div>
+
+    <div class="strip"><div class="s1" id="venue"></div><div class="s2" id="info"></div></div>
+  </div>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<script>
+  /* ================== แก้ตรงนี้ ================== */
+  const CONFIG = {
+    names: "SUMITAR & KRISSADA",                 // ชื่อคู่บ่าวสาว (แบ่งสองบรรทัดอัตโนมัติ)
+    weddingDate: "2026-12-04T07:09:00+07:00",   // วัน-เวลาเริ่มงาน (เวลาไทย +07:00) ใช้นับถอยหลัง ไม่โชว์บนป้าย
+    dateLabel: "FRI 04 DEC 2026",
+    images: ["images/1.jpg","images/2.jpg","images/3.jpg","images/4.jpg","images/5.jpg","images/6.jpg"],
+    venue: "APINOP RESORT & SPA",
+    theme: "PLEASE WEAR THE COLOR YOU LOVE, BECAUSE WE LOVE EVERY COLOR JUST THE WAY YOU ARE 🌈",
+    slideSeconds: 5
+  };
+  /* =============================================== */
+
+  /* โหมดดูตัวอย่าง: ต่อท้ายลิงก์ ?days=25 = จำลองว่าเหลืออีก 25 วัน (ใช้ทดสอบเท่านั้น) */
+  (function () {
+    const dq = new URLSearchParams(location.search).get('days');
+    if (dq === null || isNaN(+dq)) return;
+    const off = 7 * 3600000, day = 86400000;
+    const todayStart = Math.floor((Date.now() + off) / day) * day - off;
+    CONFIG.weddingDate = new Date(todayStart + (+dq) * day + 9 * 3600000).toISOString();
+  })();
+
+  /* STILL MODE: เติม ?still ต่อท้ายลิงก์ = ซ่อนวินาที + ล็อกรูป (เลือกรูปด้วย &photo=3) */
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (!q.has('still')) return;
+    const st = document.createElement('style');
+    st.textContent = '.ticket:nth-child(4){display:none}';
+    document.head.appendChild(st);
+    const n = parseInt(q.get('photo'), 10);
+    // ไม่ระบุ &photo = สลับรูปอัตโนมัติตามวัน (วันนี้รูปหนึ่ง พรุ่งนี้อีกรูป)
+    const k = (n >= 1 && n <= CONFIG.images.length) ? n - 1
+            : Math.floor((Date.now() + 7 * 3600000) / 86400000) % CONFIG.images.length;
+    const pick = CONFIG.images[k];
+    CONFIG.images = [pick].concat(CONFIG.images.filter((_, i) => i !== k));
+    CONFIG.slideSeconds = 3600;
+  })();
+
+  const $ = id => document.getElementById(id);
+  (function () {
+    const el = $('names'), p = CONFIG.names.split('&').map(s => s.trim());
+    el.textContent = '';
+    if (p.length === 2) { el.append(p[0], document.createElement('br'), '& ' + p[1]); el.classList.add('two'); }
+    else el.textContent = CONFIG.names;
+  })();
+  $('venue').textContent = '★ ' + CONFIG.venue + ' ★';
+  $('info').textContent = 'THEME : ' + CONFIG.theme;
+
+  // หลอดไฟวิ่งรอบป้าย
+  (function () {
+    const box = $('bulbs'); let i = 0;
+    const add = (x, y) => {
+      const b = document.createElement('i');
+      b.className = 'bulb';
+      b.style.left = x + '%'; b.style.top = y + '%';
+      b.style.animationDelay = (-(i % 3) * 0.4) + 's';
+      box.appendChild(b); i++;
+    };
+    const nx = 14, ny = 5;
+    for (let k = 0; k < nx; k++) add(k / nx * 100, 0);            // บน
+    for (let k = 0; k < ny; k++) add(100, k / ny * 100);          // ขวา
+    for (let k = nx; k > 0; k--) add(k / nx * 100, 100);          // ล่าง
+    for (let k = ny; k > 0; k--) add(0, k / ny * 100);            // ซ้าย
+  })();
+
+  // กระดานตัวอักษร
+  function buildLine(el, text) {
+    el.innerHTML = '';
+    for (const ch of text.toUpperCase()) {
+      const t = document.createElement('div');
+      t.className = 'tile' + (ch === ' ' ? ' sp' : '');
+      t.textContent = ch === ' ' ? '' : ch;
+      t.style.setProperty('--r', (Math.random() * 3 - 1.5).toFixed(2) + 'deg');
+      t.style.setProperty('--y', (Math.random() * .5 - .25).toFixed(2) + 'vh');
+      el.appendChild(t);
+    }
+  }
+  buildLine($('line2'), CONFIG.dateLabel);
+
+  // สไลด์รูปในโปสเตอร์
+  const slides = CONFIG.images.map(src => {
+    const d = document.createElement('div');
+    d.className = 'slide';
+    d.style.backgroundImage = `url('${src}')`;
+    $('slides').appendChild(d);
+    return d;
+  });
+  let idx = 0;
+  const show = i => { slides.forEach(s => s.classList.remove('active')); void slides[i].offsetWidth; slides[i].classList.add('active'); };
+  show(0);
+  setInterval(() => { idx = (idx + 1) % slides.length; show(idx); }, CONFIG.slideSeconds * 1000);
+
+  // นับถอยหลัง
+  const target = new Date(CONFIG.weddingDate).getTime();
+  const pad = n => String(n).padStart(2, '0');
+  const last = {};
+  function setNum(id, val) {
+    const el = $(id), t = pad(val);
+    if (last[id] === t) return;
+    last[id] = t;
+    el.textContent = t;
+    el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+  }
+  function sleepsLeft() {
+    const off = 7 * 3600000, day = 86400000;
+    return Math.floor((target + off) / day) - Math.floor((Date.now() + off) / day);
+  }
+  let lastLine = '';
+  function updateInfo() {
+    const sl = sleepsLeft();
+    const t = sl > 30 ? 'COMING SOON' : sl >= 8 ? 'VERY SOON' : sl >= 2 ? 'THIS WEEK' : sl === 1 ? 'TOMORROW' : 'NOW SHOWING';
+    if (t !== lastLine) { lastLine = t; buildLine($('line1'), t); }
+  }
+  let ended = false;
+  function tick() {
+    updateInfo();
+    let diff = target - Date.now();
+    if (diff <= 0) {
+      if (!ended) {
+        ended = true;
+        $('timer').style.display = 'none';
+        $('today').style.display = 'block';
+        buildLine($('line1'), 'NOW SHOWING');
+      }
+      return;
+    }
+    const d = Math.floor(diff / 86400000); diff %= 86400000;
+    const h = Math.floor(diff / 3600000);  diff %= 3600000;
+    const m = Math.floor(diff / 60000);    diff %= 60000;
+    const s = Math.floor(diff / 1000);
+    setNum('d', d); setNum('h', h); setNum('m', m); setNum('s', s);
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

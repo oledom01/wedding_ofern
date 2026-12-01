@@ -179,6 +179,11 @@
 </head>
 <body>
 
+<!-- เพลงประกอบ (ไฟล์เดียวกับหน้าการ์ดหลัก) -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
 <div class="stage" id="stage">
   <div class="content">
 
@@ -350,6 +355,32 @@
   }
   tick();
   setInterval(tick, 1000);
+
+  /* ---------- เพลงประกอบ ---------- */
+  /* พยายามเล่นเองทันที ถ้าเบราว์เซอร์ไม่อนุญาต จะเริ่มเล่นเมื่อแตะหน้าจอครั้งแรก (ไม่มีปุ่มบังหน้าจอ) */
+  /* โหมด ?still ไม่เล่นเพลง */
+  (function () {
+    if (new URLSearchParams(location.search).has('still')) return;
+    const music = $('bgMusic');
+    music.volume = 0.6;
+    const evts = ['pointerdown', 'touchstart', 'click', 'keydown'];
+    const start = () => {
+      music.play().then(() => evts.forEach(e => window.removeEventListener(e, start))).catch(() => {});
+    };
+    start();
+    evts.forEach(e => window.addEventListener(e, start, { passive: true }));
+
+    // สลับแอป/ล็อกจอ -> พักเพลง กลับมาแล้วเล่นต่อ (เฉพาะที่กำลังเล่นอยู่)
+    let resume = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (!music.paused) { resume = true; music.pause(); }
+      } else if (resume) {
+        resume = false;
+        music.play().catch(() => {});
+      }
+    });
+  })();
 </script>
 </body>
 </html>

@@ -124,7 +124,7 @@ h2{
 }
 .btn.alt{background:transparent;color:#2f7fe0;border:1.5px solid #2f7fe0;box-shadow:none}
 
-/* ปุ่มแผนที่ (Google Maps + Apple Maps) */
+/* ปุ่มแผนที่ + ปุ่มอัดวิดีโอ */
 .map-btns{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:center}
 .map-btns .btn{margin-top:14px;padding:12px 24px;-webkit-tap-highlight-color:transparent}
 
@@ -185,6 +185,18 @@ footer{
   border-top:6px solid transparent;
   border-image:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--aqua),var(--blue),var(--purple)) 1;
 }
+
+/* ---------- Modal: อัดวิดีโอลง Story ---------- */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}
+.modal.show{display:flex}
+.modal-box{max-width:420px;width:100%;max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:24px 20px;text-align:left}
+.modal-box h3{text-align:center;margin-bottom:12px;color:var(--pink);font-weight:500}
+.modal-box ol{padding-left:20px;margin-bottom:12px}
+.modal-box li{margin-bottom:8px;font-size:.92rem}
+.modal-box .tip{font-size:.85rem;opacity:.85;background:#fff6fb;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.modal-box .btn{margin-top:10px;width:100%;text-align:center}
+.modal-box .row{display:flex;gap:8px}
+.modal-box .row .btn{padding:12px 6px}
 </style>
 </head>
 <body class="locked">
@@ -218,6 +230,11 @@ footer{
     <div><b id="s">0</b><span id="labelS">วินาที</span></div>
   </div>
   <p id="done" style="margin-top:16px"></p>
+
+  <!-- ปุ่มอัดวิดีโอลง Story (อยู่ใต้ส่วนนับถอยหลัง) -->
+  <div class="map-btns">
+    <a class="btn" href="#" id="storyBtn">🎬 อัดวิดีโอลง Story</a>
+  </div>
 </section>
 
 <section class="sec-details">
@@ -234,7 +251,7 @@ footer{
       <p class="theme-hashtag" id="hashtag"></p>
     </div>
 
-    <!-- ปุ่มแผนที่: ไม่ใช้ target="_blank" เพื่อให้เปิดได้บน iPhone / in-app browser -->
+    <!-- ปุ่มแผนที่ -->
     <div class="map-btns">
       <a class="btn alt" id="mapBtn" rel="noopener">เปิด Google Maps</a>
     </div>
@@ -253,6 +270,26 @@ footer{
 
 <footer id="footerText">ขอบคุณที่มาร่วมแบ่งปันความสุขกับเรา ♡</footer>
 
+<!-- กล่องอธิบายวิธีอัดหน้าจอ -->
+<div class="modal" id="storyModal">
+  <div class="modal-box">
+    <h3>อัดหน้าจอลง Story 💌</h3>
+    <ol>
+      <li><b>เปิดอัดหน้าจอ</b><br>
+        iPhone: ปัดเปิด Control Center แล้วกดปุ่มวงกลมอัดหน้าจอ<br>
+        Android: ปัดแถบด้านบนลง แล้วกด "บันทึกหน้าจอ"</li>
+      <li><b>เลือกแบบด้านล่าง</b> แล้วอัดไว้อย่างน้อย <b>15–30 วินาที</b></li>
+      <li><b>หยุดอัด</b> แล้วนำวิดีโอไปลง Story Facebook / IG ได้เลย</li>
+    </ol>
+    <div class="tip">💡 เปิดโหมดห้ามรบกวนก่อนอัด · เปิดเสียงไว้ถ้าอยากได้เพลง · แนะนำให้เปิดลิงก์ใน Safari / Chrome</div>
+    <div class="row">
+      <a class="btn" href="https://oledom01.github.io/wedding_ofern/countdownv2.html">แบบที่ 1<br><small>Board Colorful</small></a>
+      <a class="btn" href="https://oledom01.github.io/wedding_ofern/countdown.html">แบบที่ 2<br><small>Vintage</small></a>
+    </div>
+    <a class="btn alt" href="#" id="storyClose">ปิด</a>
+  </div>
+</div>
+
 <script>
 const PLACE_NAME = "อภิณพ รีสอร์ท แอนด์สปา สระบุรี";
 
@@ -260,10 +297,7 @@ const CONFIG = {
   names: "SUMITAR & KRISSADA",
   eventDate: "2026-12-04T07:09:00+07:00",
 
-  // ลิงก์แบบเต็ม (เสถียรบน iPhone มากกว่า maps.app.goo.gl)
-  // ถ้ามีพิกัดแน่นอน ให้เปลี่ยน query เป็น "ละติจูด,ลองจิจูด" เช่น "14.5000,100.9000" จะปักหมุดตรงกว่า
   mapLink: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(PLACE_NAME),
-  // สำหรับ iPhone: เรียกแอป Google Maps โดยตรง (ใช้เมื่อเปิดจากเบราว์เซอร์ในแอป เช่น LINE/Facebook)
   googleMapsAppLink: "comgooglemaps://?q=" + encodeURIComponent(PLACE_NAME),
 
   photoCount: 6,
@@ -274,7 +308,6 @@ const CONFIG = {
     venue: PLACE_NAME,
     message: "ขอเรียนเชิญร่วมเป็นเกียรติและร่วมแสดงความยินดีในวันแต่งงานของเรา",
 
-    // ข้อมูลธีมงานและแฮชแท็ก
     themeText: "THEME : PLEASE WEAR THE COLOR YOU LOVE, BECAUSE WE LOVE EVERY COLOR JUST THE WAY YOU ARE 🌈",
     hashtag: "#OFERNGROWOLDTOGETHER",
 
@@ -298,14 +331,13 @@ const CONFIG = {
 
 const $=id=>document.getElementById(id);
 
-// กันเบราว์เซอร์จำตำแหน่งเลื่อนเดิม แล้วเริ่มที่บนสุดเสมอ
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 window.scrollTo(0,0);
 window.addEventListener('load',()=>{ if(!opened) window.scrollTo(0,0); });
 
 // ---------- Cover Slideshow ----------
-const COVER_PHOTOS = [1,2,3,4,5,6];   // เลือกเลขรูปใน images/ ที่ต้องการใช้
-const COVER_INTERVAL = 3000;      // เวลาสลับรูป (มิลลิวินาที)
+const COVER_PHOTOS = [1,2,3,4,5,6];
+const COVER_INTERVAL = 3000;
 const slideBox = $('coverSlides');
 const slides = [];
 let curSlide = 0;
@@ -333,14 +365,12 @@ function showNext(){
   slides[curSlide].classList.add('active');
 }
 
-// โหลดรูปล่วงหน้า: โชว์รูปแรกทันทีที่พร้อม แล้วเริ่มนับเวลาสลับหลังทุกรูปโหลดเสร็จ
 const loads = COVER_PHOTOS.map(n=>preload(n).then(ok=>ok?n:null));
 loads[0].then(n=>{ if(n) addSlide(n).classList.add('active'); });
 Promise.all(loads).then(list=>{
   list.slice(1).filter(Boolean).forEach(addSlide);
   if(slides.length && !slides.some(s=>s.classList.contains('active'))) slides[0].classList.add('active');
   if(slides.length>1) setInterval(showNext, COVER_INTERVAL);
-  // รูปโหลดเสร็จแล้ว ค่อยเริ่มโหลดเพลงรอไว้ (ไม่แย่งแบนด์วิดท์กับรูป)
   if(!opened){ music.preload='auto'; music.load(); }
 });
 
@@ -360,7 +390,6 @@ function toggleMusic(){
   else { music.play().then(()=>setPlaying(true)).catch(()=>{}); }
 }
 
-// กดหน้าปก -> เปิดการ์ด + เริ่มเล่นเพลง
 function openInvite(){
   opened = true;
   $('cover').classList.add('hide');
@@ -371,7 +400,6 @@ function openInvite(){
   setTimeout(()=>{ $('cover').style.display = 'none'; }, 700);
 }
 
-// สลับแอป/ล็อกจอ/สลับแท็บ -> พักเพลง แล้วเล่นต่อเมื่อกลับมา (เฉพาะกรณีที่กำลังเล่นอยู่)
 let resumeAfterHidden = false;
 document.addEventListener('visibilitychange', ()=>{
   if (document.hidden) {
@@ -396,7 +424,6 @@ function renderContent() {
   $('venue').textContent = data.venue;
   $('message').textContent = data.message;
 
-  // Render Theme & Hashtag
   $('themeText').textContent = data.themeText;
   $('hashtag').textContent = data.hashtag;
 
@@ -407,7 +434,6 @@ function renderContent() {
   $('labelS').textContent = data.labelS;
   $('titleDetails').textContent = data.titleDetails;
 
-  // ปุ่มแผนที่
   $('mapBtn').textContent = data.mapBtn;
   $('mapBtn').href = CONFIG.mapLink;
 
@@ -431,7 +457,6 @@ function renderContent() {
   });
 }
 
-// Initial Gallery Load
 $('gallery').innerHTML = '';
 for(let i=1;i<=CONFIG.photoCount;i++){
   const img=new Image();img.src='images/'+i+'.jpg';img.loading='lazy';
@@ -453,24 +478,26 @@ tick();setInterval(tick,1000);
 renderContent();
 
 // ---------- Google Maps button ----------
-// - Safari ปกติ: ลิงก์ https ของ Google Maps จะเปิดแอป Google Maps เองถ้าติดตั้งไว้ (ไม่มีก็เปิดเว็บ)
-// - เบราว์เซอร์ในแอป (LINE / Facebook / Instagram) บน iPhone: ลิงก์ข้างต้นมักไม่เปิดแอป
-//   จึงลองเรียกแอปโดยตรงด้วย comgooglemaps:// ถ้าไม่สำเร็จจะเปิดเว็บ Google Maps แทน
 $('mapBtn').addEventListener('click', function(e){
   const ua = navigator.userAgent || '';
   const isIOS = /iPhone|iPad|iPod/i.test(ua);
   const inApp = /Line\/|FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
-  if (!(isIOS && inApp)) return;            // กรณีอื่นให้ลิงก์ทำงานตามปกติ
+  if (!(isIOS && inApp)) return;
   e.preventDefault();
   const started = Date.now();
   window.location.href = CONFIG.googleMapsAppLink;
   setTimeout(function(){
-    // ถ้าหน้ายังอยู่ (แอปไม่เปิด) ให้ไปเปิดเว็บ Google Maps
     if (!document.hidden && Date.now() - started < 3000) {
       window.location.href = CONFIG.mapLink;
     }
   }, 1200);
 });
+
+// ---------- Story recording modal ----------
+const sm = $('storyModal');
+$('storyBtn').onclick = e => { e.preventDefault(); sm.classList.add('show'); };
+$('storyClose').onclick = e => { e.preventDefault(); sm.classList.remove('show'); };
+sm.onclick = e => { if (e.target === sm) sm.classList.remove('show'); };
 </script>
 </body>
 </html>
